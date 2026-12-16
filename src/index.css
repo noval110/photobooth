@@ -1,0 +1,251 @@
+@import "tailwindcss";
+
+@theme {
+  /* Brand */
+  --color-lavender: #8875c7;
+  --color-lavender-soft: #e4ddf3;
+  --color-plum: #594a83;
+  --color-plum-deep: #463a69;
+  --color-blush: #f3b8c6;
+  --color-blush-soft: #fbe5ea;
+
+  /* Surfaces */
+  --color-canvas: #faf8f5;
+  --color-surface: #ffffff;
+  --color-mist: #f3f0f7;
+
+  /* Text */
+  --color-ink: #24232a;
+  --color-ink-soft: #77717f;
+  --color-ink-muted: #a5a0aa;
+
+  /* Lines & status */
+  --color-line: #eae6ef;
+  --color-success: #269b70;
+  --color-warning: #e6a23c;
+  --color-danger: #d9534f;
+
+  --font-display: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-hand: "Caveat", cursive;
+  --font-mono: "Space Mono", ui-monospace, monospace;
+  --font-comic: "Bangers", "Plus Jakarta Sans Variable", sans-serif;
+
+  --radius-card: 1.125rem;
+
+  --shadow-soft: 0 1px 2px rgb(36 35 42 / 0.04), 0 10px 28px -14px rgb(36 35 42 / 0.14);
+  --shadow-lift: 0 2px 6px rgb(36 35 42 / 0.05), 0 22px 44px -20px rgb(89 74 131 / 0.38);
+  --shadow-print: 0 1px 1px rgb(36 35 42 / 0.06), 0 14px 30px -12px rgb(36 35 42 / 0.28);
+
+  --animate-fade-in: fade-in 260ms ease-out both;
+  --animate-rise-in: rise-in 360ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-count: count-pop 1000ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-flash: flash 320ms ease-out both;
+  --animate-toast: toast-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-marquee: marquee 38s linear infinite;
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes rise-in {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes count-pop {
+    0% { opacity: 0; transform: scale(1.35); }
+    18% { opacity: 1; transform: scale(1); }
+    80% { opacity: 1; transform: scale(0.96); }
+    100% { opacity: 0; transform: scale(0.9); }
+  }
+  @keyframes flash {
+    0% { opacity: 0.95; }
+    100% { opacity: 0; }
+  }
+  @keyframes marquee {
+    to { translate: -50% 0; }
+  }
+  @keyframes toast-in {
+    from { opacity: 0; transform: translateY(8px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scrollbar-gutter: stable;
+  }
+  body {
+    @apply bg-canvas font-sans text-ink antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+  h1, h2, h3, h4 {
+    @apply font-display text-ink;
+    text-wrap: balance;
+    letter-spacing: -0.02em;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-lavender);
+    outline-offset: 3px;
+    border-radius: 8px;
+  }
+  /* Headings focused programmatically after navigation don't need a ring. */
+  [tabindex="-1"]:focus {
+    outline: none;
+  }
+  ::selection {
+    background: var(--color-lavender-soft);
+  }
+}
+
+@layer components {
+  /* Checkerboard used to show transparent backgrounds. */
+  .bg-checker {
+    background-color: #fff;
+    background-image:
+      linear-gradient(45deg, #ece9f1 25%, transparent 25%),
+      linear-gradient(-45deg, #ece9f1 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #ece9f1 75%),
+      linear-gradient(-45deg, transparent 75%, #ece9f1 75%);
+    background-size: 16px 16px;
+    background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+  }
+  /* Quiet dotted "studio table" behind compositions. */
+  .bg-stage {
+    background-color: var(--color-mist);
+    background-image: radial-gradient(rgb(89 74 131 / 0.11) 1px, transparent 1px);
+    background-size: 18px 18px;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Reduced motion, handled per effect (no global animation-duration hack):
+   spatial movement is swapped for a plain fade; colour transitions stay.
+--------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise-in,
+  .animate-toast {
+    animation-name: fade-in;
+  }
+  .animate-count {
+    animation-name: fade-in;
+    animation-duration: 300ms;
+  }
+}
+
+/* Studio (Camera page) runs in a dark theme by re-pointing the design tokens. */
+.studio-dark {
+  --color-canvas: #131217;
+  --color-surface: #1d1b23;
+  --color-mist: #2a2731;
+  --color-ink: #f4f1f8;
+  --color-ink-soft: #aaa4b4;
+  --color-ink-muted: #6f6979;
+  --color-line: rgb(255 255 255 / 0.09);
+  --color-lavender-soft: #3a3150;
+  --color-plum: #6e5bb0;
+  --color-plum-deep: #5b4a99;
+  color-scheme: dark;
+}
+
+/* ---------------------------------------------------------------------------
+   Route changes use same-document View Transitions (React Router viewTransition).
+--------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root) {
+    animation: 160ms ease-in both vt-out;
+  }
+  ::view-transition-new(root) {
+    animation: 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both vt-in;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+@keyframes vt-out {
+  to { opacity: 0; }
+}
+@keyframes vt-in {
+  from { opacity: 0; translate: 0 8px; }
+}
+
+/* ---------------------------------------------------------------------------
+   Scroll-driven decoration (progressive enhancement, no JS fallback needed:
+   without support everything is simply static and fully visible).
+--------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    /* Hero stack fans out as the page scrolls. */
+    @keyframes fan-out {
+      to {
+        rotate: var(--r1);
+        translate: var(--tx, 0) var(--ty, 0);
+      }
+    }
+    .hero-fan > [data-fan] {
+      animation: fan-out linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 520px;
+    }
+
+    /* Sections rise in once as they enter. */
+    @keyframes reveal-in {
+      from {
+        opacity: 0;
+        translate: 0 36px;
+      }
+    }
+    .reveal {
+      animation: reveal-in linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+
+    /* Cards in the horizontal template rail grow in from the edges. */
+    @keyframes rail-in {
+      from {
+        opacity: 0.35;
+        scale: 0.86;
+      }
+    }
+    @keyframes rail-out {
+      to {
+        opacity: 0.35;
+        scale: 0.86;
+      }
+    }
+    .rail > * {
+      animation:
+        rail-in auto linear backwards,
+        rail-out auto linear forwards;
+      animation-timeline: view(inline);
+      animation-range: entry, exit;
+    }
+  }
+}
+
+/* Marquee: only moves when motion is welcome; paused state from the UI. */
+.marquee-track {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: var(--animate-marquee);
+  }
+}
+.marquee-track[data-paused="true"] {
+  animation-play-state: paused;
+}
+
+/* Hide the scrollbar on the template rail but keep it scrollable. */
+.rail {
+  scrollbar-width: none;
+}
+.rail::-webkit-scrollbar {
+  display: none;
+}
